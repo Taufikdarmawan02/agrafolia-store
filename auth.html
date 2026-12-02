@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <title>Login & Daftar Pembeli - Kebun Nusantara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    /* Menyembunyikan scrollbar horizontal pada navigasi tab di layar sangat kecil */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-stone-100 text-stone-800 min-h-screen flex flex-col">
+
+  <!-- Header Responsif -->
+  <header class="bg-white border-b border-stone-200 shadow-sm sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div id="auth-store-logo" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 bg-emerald-700 text-white rounded-xl flex items-center justify-center text-sm sm:text-base shadow-sm overflow-hidden">
+          <i class="fa-solid fa-seedling"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="auth-store-name" class="font-bold text-sm sm:text-base text-emerald-950 leading-tight truncate">Kebun Nusantara</h1>
+          <p class="text-[10px] sm:text-[11px] text-stone-500 truncate">Portal Akun Pembeli</p>
+        </div>
+      </a>
+      <a href="index.html" class="shrink-0 text-[11px] sm:text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2.5 sm:px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span class="hidden xs:inline sm:inline">Kembali ke Katalog</span>
+        <span class="xs:hidden sm:hidden">Katalog</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Konten Utama Responsif (Mobile -> Tablet -> Desktop) -->
+  <main class="flex-1 flex items-center justify-center px-3 py-5 sm:px-6 sm:py-8 lg:py-10 min-w-0">
+    <div class="bg-white rounded-2xl border border-stone-200 w-full max-w-md md:max-w-xl lg:max-w-4xl overflow-hidden shadow-xl grid grid-cols-1 lg:grid-cols-12 min-w-0">
+      
+      <!-- Panel Samping / Banner Atas Responsif -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white p-5 sm:p-7 lg:p-8 flex flex-col justify-between text-center lg:text-left">
+        <div>
+          <div class="w-11 h-11 sm:w-12 sm:h-12 bg-white/15 rounded-2xl flex items-center justify-center text-xl sm:text-2xl text-amber-300 mx-auto lg:mx-0 mb-3 sm:mb-4">
+            <i class="fa-solid fa-user-check"></i>
+          </div>
+          <h2 id="page-title" class="text-lg sm:text-xl lg:text-2xl font-bold leading-snug">Masuk Akun Pembeli</h2>
+          <p id="redirect-banner" class="text-xs sm:text-sm text-emerald-100 mt-1.5 leading-relaxed">
+            Silakan login atau daftar akun terlebih dahulu, lalu klik + Keranjang pada bibit pilihan Anda untuk melanjutkan checkout.
+          </p>
+        </div>
+
+        <!-- Keunggulan Portal (Muncul pada Layar Desktop lg+) -->
+        <div class="hidden lg:block space-y-3 mt-8 pt-6 border-t border-white/15 text-xs text-emerald-50">
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-check text-amber-300 mt-0.5"></i>
+            <span>Pantau status pesanan dan nomor resi surat jalan secara langsung.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-check text-amber-300 mt-0.5"></i>
+            <span>Data alamat & nomor WhatsApp tersimpan otomatis saat checkout.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-check text-amber-300 mt-0.5"></i>
+            <span>Proses masuk dan pendaftaran akun cepat serta aman.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Formulir Responsif -->
+      <div class="lg:col-span-7 flex flex-col">
+        <!-- Tab Switch Login / Daftar Baru -->
+        <div class="grid grid-cols-2 border-b border-stone-200 bg-stone-50 text-xs font-bold divide-x divide-stone-200/70">
+          <button type="button" id="tab-login" onclick="switchTab('login')" class="py-3.5 px-3 text-emerald-800 border-b-2 border-emerald-700 bg-white transition flex items-center justify-center gap-1.5 text-center">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Login</span>
+          </button>
+          <button type="button" id="tab-register" onclick="switchTab('register')" class="py-3.5 px-3 text-stone-500 hover:text-stone-800 transition flex items-center justify-center gap-1.5 text-center">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Daftar Baru</span>
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-6 lg:p-7 flex-1 flex flex-col justify-center">
+          <!-- Form Login -->
+          <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4 text-sm">
+            <div>
+              <label for="login-username" class="block text-xs font-semibold text-stone-700 mb-1">Username *</label>
+              <input type="text" id="login-username" autocomplete="username" required placeholder="Masukkan username Anda (contoh: budi)" class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="login-password" class="block text-xs font-semibold text-stone-700">Password *</label>
+                <button type="button" onclick="openForgotPasswordView()" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 hover:underline">
+                  Lupa Password?
+                </button>
+              </div>
+              <div class="relative">
+                <input type="password" id="login-password" autocomplete="current-password" required placeholder="Masukkan password (contoh: 123)" class="w-full pl-3.5 pr-10 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+                <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Tampilkan atau sembunyikan password" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
+                  <i class="fa-regular fa-eye text-xs"></i>
+                </button>
+              </div>
+            </div>
+            <div id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl leading-relaxed"></div>
+            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-sm transition">
+              Masuk & Lanjutkan
+            </button>
+            <p class="text-[11px] text-stone-500 text-center bg-stone-50 p-2.5 rounded-xl border border-stone-200/70 leading-relaxed">
+              Akun demo bawaan: username <b>budi</b> / password <b>123</b> atau <b>siti</b> / <b>123</b>
+            </p>
+          </form>
+
+          <!-- Form Daftar -->
+          <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3.5 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-username" class="block text-xs font-semibold text-stone-700 mb-1">Username * (Login)</label>
+                <input type="text" id="reg-username" autocomplete="username" required placeholder="Contoh: andi_kebun" class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+              </div>
+              <div>
+                <label for="reg-password" class="block text-xs font-semibold text-stone-700 mb-1">Password *</label>
+                <div class="relative">
+                  <input type="password" id="reg-password" autocomplete="new-password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full pl-3.5 pr-9 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+                  <button type="button" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Tampilkan password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
+                    <i class="fa-regular fa-eye text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-fullname" class="block text-xs font-semibold text-stone-700 mb-1">Nama Lengkap / Instansi *</label>
+                <input type="text" id="reg-fullname" autocomplete="name" required placeholder="Contoh: Andi Wijaya" class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+              </div>
+              <div>
+                <label for="reg-phone" class="block text-xs font-semibold text-stone-700 mb-1">Nomor WhatsApp Aktif *</label>
+                <input type="tel" id="reg-phone" inputmode="tel" autocomplete="tel" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+              </div>
+            </div>
+            <div>
+              <label for="reg-address" class="block text-xs font-semibold text-stone-700 mb-1">Alamat Lengkap Pengiriman *</label>
+              <textarea id="reg-address" rows="2" autocomplete="street-address" required placeholder="Jalan, Desa/Kelurahan, Kecamatan, Kota/Kabupaten" class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600"></textarea>
+            </div>
+            <div id="reg-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl leading-relaxed"></div>
+            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-sm transition">
+              Daftar & Lanjutkan
+            </button>
+          </form>
+
+          <!-- Form Lupa Password / Buat Ulang Password -->
+          <form id="form-forgot" onsubmit="handleResetBuyerPassword(event)" class="hidden space-y-3.5 text-sm">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed">
+              <i class="fa-solid fa-circle-info mr-1"></i>Masukkan <b>Username</b> dan <b>Nomor WhatsApp</b> yang terdaftar pada akun Anda untuk membuat ulang password baru.
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="forgot-username" class="block text-xs font-semibold text-stone-700 mb-1">Username Terdaftar *</label>
+                <input type="text" id="forgot-username" autocomplete="username" required placeholder="Contoh: budi" class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+              </div>
+              <div>
+                <label for="forgot-phone" class="block text-xs font-semibold text-stone-700 mb-1">Nomor WhatsApp *</label>
+                <input type="tel" id="forgot-phone" inputmode="tel" autocomplete="tel" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="forgot-new-password" class="block text-xs font-semibold text-stone-700 mb-1">Password Baru *</label>
+                <div class="relative">
+                  <input type="password" id="forgot-new-password" autocomplete="new-password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full pl-3.5 pr-9 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+                  <button type="button" onclick="togglePasswordVisibility('forgot-new-password', this)" aria-label="Tampilkan password baru" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
+                    <i class="fa-regular fa-eye text-xs"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="forgot-confirm-password" class="block text-xs font-semibold text-stone-700 mb-1">Ulangi Password Baru *</label>
+                <div class="relative">
+                  <input type="password" id="forgot-confirm-password" autocomplete="new-password" required minlength="4" placeholder="Konfirmasi password" class="w-full pl-3.5 pr-9 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600">
+                  <button type="button" onclick="togglePasswordVisibility('forgot-confirm-password', this)" aria-label="Tampilkan konfirmasi password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
+                    <i class="fa-regular fa-eye text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="forgot-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl leading-relaxed"></div>
+            <div id="forgot-success" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 p-3 rounded-xl leading-relaxed"></div>
+            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-sm transition">
+              <i class="fa-solid fa-key mr-1.5"></i>Buat Ulang Password
+            </button>
+            <div class="text-center pt-1">
+              <button type="button" onclick="switchTab('login')" class="text-xs text-stone-500 hover:text-emerald-700 font-semibold py-1">
+                &larr; Kembali ke Halaman Login
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const initialMode = 'login';
+    const nextAction = params.get('next') || '';
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    }
+
+    function switchTab(mode) {
+      const loginForm = document.getElementById('form-login');
+      const regForm = document.getElementById('form-register');
+      const forgotForm = document.getElementById('form-forgot');
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      const titleEl = document.getElementById('page-title');
+
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('reg-error').classList.add('hidden');
+      document.getElementById('forgot-error').classList.add('hidden');
+      document.getElementById('forgot-success').classList.add('hidden');
+
+      const inactiveCls = 'py-3.5 px-3 text-stone-500 hover:text-stone-800 transition flex items-center justify-center gap-1.5 text-center';
+      const activeCls = 'py-3.5 px-3 text-emerald-800 border-b-2 border-emerald-700 bg-white transition flex items-center justify-center gap-1.5 text-center';
+
+      forgotForm.classList.add('hidden');
+
+      if (mode === 'register') {
+        titleEl.textContent = 'Daftar Akun Pembeli Baru';
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = activeCls;
+        tabLogin.className = inactiveCls;
+      } else {
+        titleEl.textContent = 'Masuk Akun Pembeli';
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.className = activeCls;
+        tabReg.className = inactiveCls;
+      }
+    }
+
+    function openForgotPasswordView() {
+      const loginForm = document.getElementById('form-login');
+      const regForm = document.getElementById('form-register');
+      const forgotForm = document.getElementById('form-forgot');
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      const titleEl = document.getElementById('page-title');
+
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('reg-error').classList.add('hidden');
+      document.getElementById('forgot-error').classList.add('hidden');
+      document.getElementById('forgot-success').classList.add('hidden');
+
+      const inactiveCls = 'py-3.5 px-3 text-stone-500 hover:text-stone-800 transition flex items-center justify-center gap-1.5 text-center';
+      tabLogin.className = inactiveCls;
+      tabReg.className = inactiveCls;
+
+      loginForm.classList.add('hidden');
+      regForm.classList.add('hidden');
+      forgotForm.classList.remove('hidden');
+      titleEl.textContent = 'Buat Ulang Password Pembeli';
+
+      const typedUser = document.getElementById('login-username').value.trim();
+      if (typedUser) {
+        document.getElementById('forgot-username').value = typedUser;
+      }
+    }
+
+    function handleResetBuyerPassword(e) {
+      e.preventDefault();
+      const rl = checkLoginRateLimit('buyer_forgot');
+      const errEl = document.getElementById('forgot-error');
+      const okEl = document.getElementById('forgot-success');
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+
+      if (!rl.allowed) {
+        errEl.textContent = `Terlalu banyak percobaan gagal. Silakan tunggu ${rl.secondsLeft} detik.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const usernameInput = document.getElementById('forgot-username').value.trim().toLowerCase();
+      const phoneInput = normalizePhone(document.getElementById('forgot-phone').value.trim());
+      const newPass = document.getElementById('forgot-new-password').value;
+      const confirmPass = document.getElementById('forgot-confirm-password').value;
+
+      if (newPass.length < 4) {
+        errEl.textContent = 'Password baru minimal 4 karakter.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        errEl.textContent = 'Konfirmasi password baru tidak sama.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const buyers = getBuyers();
+      const idx = buyers.findIndex(
+        b => b.username.toLowerCase() === usernameInput && normalizePhone(b.phone) === phoneInput
+      );
+
+      if (idx === -1) {
+        recordFailedLogin('buyer_forgot');
+        errEl.textContent = 'Username dan Nomor WhatsApp tidak cocok dengan data akun terdaftar.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      clearFailedLogin('buyer_forgot');
+      buyers[idx].passwordHash = hashSecret(newPass);
+      delete buyers[idx].password;
+      saveBuyers(buyers);
+      syncBuyerCloud(buyers[idx]);
+
+      document.getElementById('forgot-new-password').value = '';
+      document.getElementById('forgot-confirm-password').value = '';
+      okEl.textContent = `Password untuk akun @${buyers[idx].username} berhasil dibuat ulang! Silakan klik "Kembali ke Halaman Login" untuk masuk.`;
+      okEl.classList.remove('hidden');
+      document.getElementById('login-username').value = buyers[idx].username;
+    }
+
+    function redirectAfterSuccess() {
+      window.location.href = 'index.html';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      initStore();
+      const usernameInput = document.getElementById('login-username').value.trim().toLowerCase().replace(/^@/, '');
+      const passwordInput = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      if (errEl) errEl.classList.add('hidden');
+
+      const rl = checkLoginRateLimit('buyer_auth');
+      if (!rl.allowed) {
+        errEl.textContent = `Terlalu banyak percobaan gagal. Coba lagi dalam ${rl.secondsLeft} detik.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const buyers = getBuyers();
+      const found = buyers.find(b => b.username.toLowerCase() === usernameInput && verifySecret(passwordInput, b.passwordHash || b.password));
+
+      if (!found) {
+        recordFailedLogin('buyer_auth');
+        errEl.textContent = 'Username atau password tidak cocok. Silakan periksa kembali atau pilih tab Daftar Baru.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      clearFailedLogin('buyer_auth');
+      setCurrentBuyer({
+        username: found.username,
+        fullName: found.fullName,
+        phone: found.phone,
+        address: found.address
+      });
+      redirectAfterSuccess();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim().toLowerCase().replace(/\s+/g, '_');
+      const password = document.getElementById('reg-password').value;
+      const fullName = document.getElementById('reg-fullname').value.trim();
+      const phone = normalizePhone(document.getElementById('reg-phone').value.trim());
+      const address = document.getElementById('reg-address').value.trim();
+      const errEl = document.getElementById('reg-error');
+
+      if (!username || username.length < 3) {
+        errEl.textContent = 'Username minimal 3 karakter.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const buyers = getBuyers();
+      if (buyers.some(b => b.username.toLowerCase() === username)) {
+        errEl.textContent = `Username "${username}" sudah terdaftar. Silakan gunakan username lain.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (password.length < 4) {
+        errEl.textContent = 'Password minimal 4 karakter.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const newBuyer = { username, passwordHash: hashSecret(password), fullName, phone, address };
+      buyers.push(newBuyer);
+      saveBuyers(buyers);
+      syncBuyerCloud(newBuyer);
+      setCurrentBuyer({
+        username: newBuyer.username,
+        fullName: newBuyer.fullName,
+        phone: newBuyer.phone,
+        address: newBuyer.address
+      });
+      redirectAfterSuccess();
+    }
+
+    function syncAuthStoreHeader() {
+      const st = getSettings();
+      document.title = `Login & Daftar Pembeli - ${st.storeName}`;
+      document.getElementById('auth-store-name').textContent = st.storeName;
+      renderBrandLogoContainer(document.getElementById('auth-store-logo'), st, {
+        imgClass: 'w-full h-full object-cover',
+        iconClass: 'fa-solid fa-seedling'
+      });
+    }
+
+    initStore();
+    initFirebaseFirestore();
+    syncAuthStoreHeader();
+    pullFirestoreSnapshotOnce().then((pulled) => {
+      if (pulled) syncAuthStoreHeader();
+      subscribeFirestoreRealtime(() => syncAuthStoreHeader());
+    });
+    window.addEventListener('storage', syncAuthStoreHeader);
+    const s = getSettings();
+    if (nextAction === 'checkout') {
+      document.getElementById('redirect-banner').textContent = 'Silakan Login atau Daftar terlebih dahulu untuk melanjutkan checkout keranjang Anda.';
+    }
+    switchTab(initialMode);
+  </script>
+</body>
+</html>
