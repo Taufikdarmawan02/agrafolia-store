@@ -1420,6 +1420,7 @@
       const editId = document.getElementById('edit-prd-id').value;
       const imageVal = document.getElementById('prd-image-data').value.trim() || 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=600&q=80';
 
+      let productToSync = null;
       if (editId) {
         const idx = products.findIndex(p => p.id === editId);
         if (idx !== -1) {
@@ -1433,6 +1434,7 @@
             image: imageVal,
             desc: document.getElementById('prd-desc').value.trim() || 'Bibit tanaman unggul siap tanam.'
           };
+          productToSync = products[idx];
         }
       } else {
         const newPrd = {
@@ -1446,10 +1448,13 @@
           desc: document.getElementById('prd-desc').value.trim() || 'Bibit tanaman unggul siap tanam.'
         };
         products.push(newPrd);
+        productToSync = newPrd;
       }
 
       saveProducts(products);
-      syncProductCloud(products[idx]);
+      if (productToSync) {
+        syncProductCloud(productToSync);
+      }
       closeProductModal();
       renderStockTable();
     }

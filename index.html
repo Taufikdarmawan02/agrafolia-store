@@ -6,7 +6,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
-  <title>Agrafolia - Pusat Bibit Tanaman Unggul</title>
+  <title>Kebun Nusantara - Pusat Bibit Tanaman Unggul</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <style>
@@ -32,7 +32,10 @@
 
       <!-- Aksi Navigasi Responsif -->
       <div class="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 shrink-0">
-        
+        <button type="button" onclick="openTrackModal()" title="Cek Status Pesanan" aria-label="Cek Pesanan" class="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium text-stone-600 hover:text-emerald-700 px-2.5 py-2 rounded-xl hover:bg-emerald-50 border border-transparent hover:border-emerald-100 transition">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span class="hidden md:inline">Cek Pesanan</span>
+        </button>
 
         <button type="button" onclick="toggleCart()" aria-label="Buka Keranjang Belanja" class="relative bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 sm:gap-2 transition shadow-sm">
           <i class="fa-solid fa-basket-shopping"></i>
@@ -63,7 +66,10 @@
           </button>
         </div>
 
-        
+        <a href="admin.html" title="Masuk ke Halaman Admin" aria-label="Halaman Admin" class="text-xs text-stone-500 hover:text-stone-800 border border-stone-200 hover:bg-stone-50 px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-lock"></i>
+          <span class="hidden lg:inline">Admin</span>
+        </a>
       </div>
     </div>
 
