@@ -1288,53 +1288,97 @@
       renderAllAdmin();
     }
 
+    function buildOrderStatusWaMessage(order, resolvedStatus, settingsObj) {
+      const s = settingsObj || getSettings();
+      const storeLabel = s.storeName || 'Agrafolia';
+      const qtyText = formatNumber(order.totalQty || 0);
+      const totalText = formatRupiah(order.total || 0);
+      const resiInfo = order.resi ? ` (No. Surat Jalan/Armada: ${order.resi})` : '';
+
+      if (resolvedStatus === 'Diproses') {
+        return `Halo Kak ${order.customerName}, pembayaran pesanan #${order.id} (${qtyText} kotak) sebesar ${totalText} telah diterima oleh ${storeLabel}. Tim kami sedang menyiapkan bibit Anda.`;
+      }
+      if (resolvedStatus === 'Siap Diambil') {
+        return `Halo Kak ${order.customerName}! Pesanan #${order.id} (${qtyText} kotak) berstatus SIAP DIAMBIL langsung di kebun ${storeLabel}.`;
+      }
+      if (resolvedStatus === 'Dikirim') {
+        return `Kabar baik Kak ${order.customerName}! Pesanan #${order.id} (${qtyText} kotak) berstatus DIKIRIM dan sedang diantar armada ${storeLabel} menuju lokasi Anda${resiInfo}.`;
+      }
+      if (resolvedStatus === 'Selesai') {
+        return `Terima kasih Kak ${order.customerName}, pesanan #${order.id} di ${storeLabel} telah selesai. Semoga bibit tanamannya tumbuh subur!`;
+      }
+      if (resolvedStatus === 'Dibatalkan') {
+        return `Halo Kak ${order.customerName}, pesanan #${order.id} di ${storeLabel} telah dibatalkan.`;
+      }
+      return `Halo Kak ${order.customerName}, status pesanan #${order.id} (${qtyText} kotak) di ${storeLabel} telah diperbarui menjadi: ${resolvedStatus}${resiInfo}.`;
+    }
+
+    function openBuyerWhatsAppNotification(phone, message) {
+      const cleanPhone = normalizePhone(phone || '');
+      if (!cleanPhone) return '';
+      const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+      try {
+        const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          window.location.href = waUrl;
+        }
+      } catch (_) {
+        window.location.href = waUrl;
+      }
+      return waUrl;
+    }
+
     function triggerAutoWhatsApp(order, status) {
       const s = getSettings();
       const resolvedStatus = (status === 'Dikirim' || status === 'Siap Diambil')
         ? getFulfillmentStatusByQty(order.totalQty, s)
         : status;
-      let message = '';
-
-      if (resolvedStatus === 'Diproses') {
-        message = `Halo Kak ${order.customerName}, pembayaran pesanan #${order.id} (${formatNumber(order.totalQty || 0)} kotak) sebesar ${formatRupiah(order.total)} telah diterima oleh ${s.storeName}. Tim kami sedang menyiapkan bibit Anda.`;
-      } else if (resolvedStatus === 'Siap Diambil') {
-        message = `Halo Kak ${order.customerName}! Pesanan #${order.id} (${formatNumber(order.totalQty || 0)} kotak) berstatus SIAP DIAMBIL langsung di kebun ${s.storeName}.`;
-      } else if (resolvedStatus === 'Dikirim') {
-        const resiInfo = order.resi ? ` (No. Surat Jalan/Armada: ${order.resi})` : '';
-        message = `Kabar baik Kak ${order.customerName}! Pesanan #${order.id} (${formatNumber(order.totalQty || 0)} kotak) berstatus DIKIRIM dan sedang diantar armada ${s.storeName} menuju lokasi Anda${resiInfo}.`;
-      } else if (resolvedStatus === 'Selesai') {
-        message = `Terima kasih Kak ${order.customerName}, pesanan #${order.id} di ${s.storeName} telah selesai. Semoga bibit tanamannya tumbuh subur!`;
-      } else if (status === 'Dibatalkan') {
-        message = `Halo Kak ${order.customerName}, pesanan #${order.id} di ${s.storeName} telah dibatalkan.`;
-      } else {
-        return;
-      }
+      const message = buildOrderStatusWaMessage(order, resolvedStatus, s);
+      const cleanPhone = normalizePhone(order.phone || '');
+      const waUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}` : '';
 
       const logs = getWaLogs();
       const now = new Date();
-      logs.unshift({
-        time: now.toTimeString().slice(0,5),
+      const newLog = {
+        time: now.toTimeString().slice(0, 5),
         orderId: order.id,
-        to: `${order.phone} (${order.customerName})`,
-        status: status,
-        message: message
-      });
+        to: `${cleanPhone || order.phone} (${order.customerName})`,
+        phone: cleanPhone,
+        status: resolvedStatus,
+        message: message,
+        waUrl: waUrl
+      };
+      logs.unshift(newLog);
       saveWaLogs(logs);
+      if (typeof syncWaLogCloud === 'function') {
+        syncWaLogCloud(newLog);
+      }
+
+      if (cleanPhone) {
+        openBuyerWhatsAppNotification(cleanPhone, message);
+      }
     }
 
     function renderWaLogs() {
       const logs = getWaLogs();
       const container = document.getElementById('wa-logs-container');
-      container.innerHTML = logs.map(log => `
+      container.innerHTML = logs.map(log => {
+        const fallbackPhone = normalizePhone(log.phone || log.to || '');
+        const directLink = log.waUrl || (fallbackPhone ? `https://wa.me/${fallbackPhone}?text=${encodeURIComponent(log.message || '')}` : '');
+        return `
         <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3 text-xs">
           <div class="flex justify-between items-center text-[11px] text-emerald-400 font-semibold mb-1">
-            <span><i class="fa-brands fa-whatsapp mr-1"></i>Ke: ${log.to}</span>
-            <span class="text-slate-400">${log.time}</span>
+            <span><i class="fa-brands fa-whatsapp mr-1"></i>Ke: ${escapeHtml(log.to)}</span>
+            <span class="text-slate-400">${escapeHtml(log.time)}</span>
           </div>
-          <div class="text-[10px] text-amber-300 mb-1.5">Trigger Status: <b>${log.status}</b> (#${log.orderId})</div>
-          <p class="text-slate-200 bg-slate-900/80 p-2.5 rounded-lg leading-relaxed border border-slate-700/70">"${log.message}"</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-amber-300 mb-1.5">
+            <span>Trigger Status: <b>${escapeHtml(log.status)}</b> (#${escapeHtml(log.orderId)})</span>
+            ${directLink ? `<a href="${escapeHtml(directLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-green-600/20 hover:bg-green-600/30 text-green-300 border border-green-500/40 px-2 py-0.5 rounded font-semibold transition"><i class="fa-brands fa-whatsapp"></i>Kirim / Buka WA</a>` : ''}
+          </div>
+          <p class="text-slate-200 bg-slate-900/80 p-2.5 rounded-lg leading-relaxed border border-slate-700/70">"${escapeHtml(log.message)}"</p>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // --- KELOLA STOK BIBIT (CREATE, UPDATE & DELETE) ---
