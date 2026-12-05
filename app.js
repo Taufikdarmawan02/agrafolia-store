@@ -607,3 +607,61 @@ function subscribeFirestoreRealtime(onDataChange) {
 function isFirebaseConnected() {
   return Boolean(isFirestoreConfigured && getFirestoreInstance());
 }
+
+
+function getDefaultPurchaseUrl() {
+  try {
+    const loc = window.location;
+    if (loc && loc.origin && loc.origin !== 'null' && !loc.protocol.startsWith('file')) {
+      const basePath = loc.pathname.replace(/\/(admin|auth)\.html$/i, '/index.html').replace(/\/$/, '/index.html');
+      return loc.origin + basePath;
+    }
+  } catch (_) {}
+  return 'https://agrafolia-store.github.io/index.html';
+}
+
+function renderQrCodeToElement(containerId, targetUrl, size = 180) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const cleanUrl = (targetUrl || '').trim() || getDefaultPurchaseUrl();
+  el.innerHTML = '';
+  if (window.QRCode) {
+    new QRCode(el, {
+      text: cleanUrl,
+      width: size,
+      height: size,
+      colorDark: '#1b3b18',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } else {
+    const img = document.createElement('img');
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&data=' + encodeURIComponent(cleanUrl);
+    img.alt = 'QR Code Link Pembelian';
+    img.className = 'w-full h-full object-contain';
+    el.appendChild(img);
+  }
+}
+
+function downloadQrCodePng(containerId, filename) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const canvas = el.querySelector('canvas');
+  const img = el.querySelector('img');
+  let dataUrl = '';
+  if (canvas) {
+    dataUrl = canvas.toDataURL('image/png');
+  } else if (img && img.src) {
+    dataUrl = img.src;
+  }
+  if (!dataUrl) {
+    alert('QR Code belum siap diunduh.');
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = filename || 'barcode-link-pembelian-agrafolia.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
