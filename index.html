@@ -6,7 +6,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
-  <title>Agrafolia - Pusat Bibit Tanaman</title>
+  <title>Kebun Nusantara - Pusat Bibit Tanaman Unggul</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <style>
@@ -71,7 +71,10 @@
           </button>
         </div>
 
-        
+        <a href="admin.html" title="Masuk ke Halaman Admin" aria-label="Halaman Admin" class="text-xs text-stone-500 hover:text-stone-800 border border-stone-200 hover:bg-stone-50 px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-lock"></i>
+          <span class="hidden lg:inline">Admin</span>
+        </a>
       </div>
     </div>
 
@@ -169,7 +172,7 @@
         </button>
       </div>
       <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 flex flex-col items-center">
-        <div id="index-purchase-qr" class="bg-white p-3 rounded-xl border border-stone-200 shadow-sm flex items-center justify-center min-h-[196px] min-w-[196px]"></div>
+        <div id="index-purchase-qr" class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex items-center justify-center min-h-[240px] min-w-[240px]"></div>
         <p id="index-purchase-qr-url" class="mt-3 text-[11px] text-stone-500 break-all font-mono"></p>
       </div>
       <div class="mt-4 flex gap-2">
@@ -911,7 +914,7 @@
       const url = getDefaultPurchaseUrl();
       const urlEl = document.getElementById('index-purchase-qr-url');
       if (urlEl) urlEl.textContent = url;
-      renderQrCodeToElement('index-purchase-qr', url, 180);
+      renderQrCodeToElement('index-purchase-qr', url, 210);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }

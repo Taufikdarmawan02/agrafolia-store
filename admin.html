@@ -393,7 +393,7 @@
 
               <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                 <div class="md:col-span-5 flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                  <div id="admin-purchase-qr" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center min-h-[196px] min-w-[196px]"></div>
+                  <div id="admin-purchase-qr" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center min-h-[240px] min-w-[240px]"></div>
                   <span class="mt-2.5 text-[11px] font-semibold text-emerald-900 tracking-wide uppercase">Scan untuk Belanja Bibit</span>
                 </div>
 
@@ -901,13 +901,13 @@
       if (!inputEl.value.trim()) {
         inputEl.value = getDefaultPurchaseUrl();
       }
-      renderQrCodeToElement('admin-purchase-qr', inputEl.value.trim(), 180);
+      renderQrCodeToElement('admin-purchase-qr', inputEl.value.trim(), 210);
     }
 
     function updateAdminPurchaseQr() {
       const inputEl = document.getElementById('admin-qr-url-input');
       if (!inputEl) return;
-      renderQrCodeToElement('admin-purchase-qr', inputEl.value.trim(), 180);
+      renderQrCodeToElement('admin-purchase-qr', inputEl.value.trim(), 210);
     }
 
     function resetAdminQrUrlToCurrent() {

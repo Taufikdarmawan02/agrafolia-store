@@ -620,25 +620,62 @@ function getDefaultPurchaseUrl() {
   return 'https://agrafolia-store.github.io/index.html';
 }
 
-function renderQrCodeToElement(containerId, targetUrl, size = 180) {
+function renderQrCodeToElement(containerId, targetUrl, size = 210) {
   const el = document.getElementById(containerId);
   if (!el) return;
   const cleanUrl = (targetUrl || '').trim() || getDefaultPurchaseUrl();
+  const quietZone = Math.max(24, Math.round(size * 0.14)); // Pinggiran putih lebar ~14%
+  const totalSize = size + quietZone * 2;
   el.innerHTML = '';
+  el.style.backgroundColor = '#ffffff';
+
   if (window.QRCode) {
-    new QRCode(el, {
+    const tempHolder = document.createElement('div');
+    new QRCode(tempHolder, {
       text: cleanUrl,
       width: size,
       height: size,
-      colorDark: '#1b3b18',
+      colorDark: '#000000',
       colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.H
+      correctLevel: QRCode.CorrectLevel.M
     });
+
+    const finalizeCanvas = () => {
+      const srcCanvas = tempHolder.querySelector('canvas');
+      const srcImg = tempHolder.querySelector('img');
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = totalSize;
+      outCanvas.height = totalSize;
+      outCanvas.style.width = totalSize + 'px';
+      outCanvas.style.height = totalSize + 'px';
+      outCanvas.style.maxWidth = '100%';
+      outCanvas.style.height = 'auto';
+      outCanvas.style.imageRendering = 'pixelated';
+
+      const ctx = outCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, totalSize, totalSize);
+
+      if (srcCanvas) {
+        ctx.drawImage(srcCanvas, quietZone, quietZone, size, size);
+      } else if (srcImg && srcImg.complete && srcImg.naturalWidth > 0) {
+        ctx.drawImage(srcImg, quietZone, quietZone, size, size);
+      }
+      el.innerHTML = '';
+      el.appendChild(outCanvas);
+    };
+
+    if (tempHolder.querySelector('canvas')) {
+      finalizeCanvas();
+    } else {
+      setTimeout(finalizeCanvas, 60);
+    }
   } else {
     const img = document.createElement('img');
-    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&data=' + encodeURIComponent(cleanUrl);
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + totalSize + 'x' + totalSize + '&margin=24&color=000000&bgcolor=ffffff&ecc=M&data=' + encodeURIComponent(cleanUrl);
     img.alt = 'QR Code Link Pembelian';
-    img.className = 'w-full h-full object-contain';
+    img.className = 'w-full h-full object-contain bg-white p-4';
     el.appendChild(img);
   }
 }
@@ -650,7 +687,17 @@ function downloadQrCodePng(containerId, filename) {
   const img = el.querySelector('img');
   let dataUrl = '';
   if (canvas) {
-    dataUrl = canvas.toDataURL('image/png');
+    // Ekspor ulang dengan bingkai putih ekstra agar tetap aman saat dicetak atau dikirim
+    const pad = 28;
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvas.width + pad * 2;
+    exportCanvas.height = canvas.height + pad * 2;
+    const ctx = exportCanvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    ctx.drawImage(canvas, pad, pad);
+    dataUrl = exportCanvas.toDataURL('image/png');
   } else if (img && img.src) {
     dataUrl = img.src;
   }
