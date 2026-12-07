@@ -712,3 +712,128 @@ function downloadQrCodePng(containerId, filename) {
   a.click();
   document.body.removeChild(a);
 }
+
+
+function printBarcodeCard(containerId, storeTitle, urlText) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const canvas = el.querySelector('canvas');
+  const img = el.querySelector('img');
+  let dataUrl = '';
+  if (canvas) {
+    dataUrl = canvas.toDataURL('image/png');
+  } else if (img && img.src) {
+    dataUrl = img.src;
+  }
+  if (!dataUrl) {
+    alert('Barcode belum siap dicetak.');
+    return;
+  }
+
+  const safeTitle = escapeHtml(storeTitle || 'Agrafolia');
+  const safeUrl = escapeHtml(urlText || getDefaultPurchaseUrl());
+  const printWin = window.open('', '_blank', 'width=480,height=640');
+  if (!printWin) {
+    alert('Izinkan pop-up browser terlebih dahulu untuk mencetak barcode.');
+    return;
+  }
+
+  printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Cetak Barcode - ${safeTitle}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 320px;
+      border: 2px solid #1b3b18;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      background: #ffffff;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1b3b18;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 16px;
+    }
+    .qr-box {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .qr-box img {
+      display: block;
+      width: 210px;
+      height: 210px;
+      image-rendering: pixelated;
+    }
+    .cta {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+    .url {
+      font-size: 10px;
+      color: #6b7280;
+      word-break: break-all;
+      font-family: monospace;
+    }
+    @media print {
+      body { padding: 0; min-height: auto; }
+      .card { border: 1.5px solid #000000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">${safeTitle}</div>
+    <div class="subtitle">Katalog &amp; Pemesanan Bibit Tanaman</div>
+    <div class="qr-box">
+      <img id="qr-print-img" src="${dataUrl}" alt="Barcode Pembelian ${safeTitle}">
+    </div>
+    <div class="cta">Scan Barcode untuk Masuk Link Pembelian</div>
+    <div class="url">${safeUrl}</div>
+  </div>
+  <script>
+    const imgEl = document.getElementById('qr-print-img');
+    function triggerPrint() {
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+    if (imgEl.complete) {
+      triggerPrint();
+    } else {
+      imgEl.onload = triggerPrint;
+      imgEl.onerror = triggerPrint;
+    }
+  </script>
+</body>
+</html>`);
+  printWin.document.close();
+}

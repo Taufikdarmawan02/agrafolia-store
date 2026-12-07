@@ -416,6 +416,9 @@
                     <button type="button" onclick="downloadQrCodePng('admin-purchase-qr', 'barcode-pembelian-agrafolia.png')" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold shadow-sm transition">
                       <i class="fa-solid fa-download mr-1.5"></i>Unduh Barcode (PNG)
                     </button>
+                    <button type="button" onclick="printAdminPurchaseQr()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold shadow-sm transition">
+                      <i class="fa-solid fa-print mr-1.5"></i>Cetak Barcode
+                    </button>
                   </div>
                 </div>
               </div>
@@ -915,6 +918,13 @@
       if (!inputEl) return;
       inputEl.value = getDefaultPurchaseUrl();
       updateAdminPurchaseQr();
+    }
+
+    function printAdminPurchaseQr() {
+      const inputEl = document.getElementById('admin-qr-url-input');
+      const link = (inputEl && inputEl.value.trim()) || getDefaultPurchaseUrl();
+      const s = getSettings();
+      printBarcodeCard('admin-purchase-qr', s.storeName || 'Agrafolia', link);
     }
 
     function copyAdminPurchaseLink() {
